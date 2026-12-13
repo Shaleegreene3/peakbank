@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Peak Bank – Secure digital banking. High-yield savings, transfers, deposits, and more. Member FDIC.">
+  <title>Peak Bank | Secure Digital Banking</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'chase-blue': '#0060F0',
+            'chase-navy': '#005EB8',
+            'chase-dark': '#0846A8',
+            'chase-light': '#E8F1FE',
+            'bg-page': '#F7F8FA',
+          },
+          fontFamily: {
+            sans: ['Open Sans', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif; background: #E8EAF0; }
+    .app-container { max-width: 430px; margin: 0 auto; min-height: 100vh; background: #F4F6F9; position: relative; overflow-x: hidden; box-shadow: 0 0 40px rgba(0,0,0,0.12); }
+    .dark .app-container { background: #0B1220; }
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: white; border-top: 1px solid #E6E8EC; padding: 6px 0 env(safe-area-inset-bottom); z-index: 50; }
+    .dark .bottom-nav { background: #111827; border-color: #1F2937; }
+    .screen { display: none !important; min-height: 100vh; padding-bottom: 100px; animation: fadeIn 0.22s ease-out; }
+    .screen.active { display: block !important; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .account-card { transition: transform 0.12s ease, box-shadow 0.12s ease; }
+    .account-card:active { transform: scale(0.985); }
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; background: #111827; color: white; padding: 12px 18px; border-radius: 12px; font-size: 14px; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,0.2); animation: slideDown 0.3s ease; }
+    @keyframes slideDown { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .dark body, .dark .app-container { color: #E5E7EB; }
+    .dark .bg-white { background: #1E293B !important; }
+    .dark .text-gray-900 { color: #F9FAFB !important; }
+    .dark .text-gray-500 { color: #9CA3AF !important; }
+    .dark .text-gray-600 { color: #D1D5DB !important; }
+    .dark .border-gray-200 { border-color: #374151 !important; }
+    .dark .shadow-sm { box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+
+    /* Accessibility: visible focus + skip link */
+    :focus-visible {
+      outline: 3px solid #0060F0;
+      outline-offset: 2px;
+    }
+    .skip-link {
+      position: absolute;
+      top: -60px;
+      left: 12px;
+      background: #0060F0;
+      color: #fff;
+      padding: 10px 16px;
+      z-index: 1000;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .skip-link:focus {
+      top: 12px;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Premium balance card */
+    .balance-card {
+      background: linear-gradient(135deg, #0060F0 0%, #0846A8 100%);
+      color: white;
+      border-radius: 20px;
+      padding: 22px 20px;
+      box-shadow: 0 10px 30px rgba(0, 96, 240, 0.28);
+    }
+    .balance-card .label { font-size: 12px; letter-spacing: 0.4px; opacity: 0.9; text-transform: uppercase; font-weight: 600; }
+    .balance-card .amount { font-size: 36px; font-weight: 600; letter-spacing: -0.5px; margin-top: 4px; }
+
+    /* Quick actions */
+    .qa-btn { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 4px; border-radius: 14px; transition: background 0.15s; }
+    .qa-btn:active { background: #EEF2F7; }
+    .dark .qa-btn:active { background: #1F2937; }
+    .qa-icon { width: 52px; height: 52px; border-radius: 16px; background: white; display: flex; align-items: center; justify-content: center; color: #0060F0; font-size: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #EEF0F4; }
+    .dark .qa-icon { background: #1E293B; border-color: #334155; }
+    .qa-label { font-size: 11px; font-weight: 600; color: #374151; text-align: center; line-height: 1.2; }
+    .dark .qa-label { color: #D1D5DB; }
+
+    /* Account cards */
+    .acct-row { background: white; border-radius: 16px; padding: 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 4px rgba(0,0,0,0.04); border: 1px solid #F0F1F5; }
+    .dark .acct-row { background: #1E293B; border-color: #334155; }
+    .acct-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 16px; margin-right: 12px; }
+    .section-title { font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: #6B7280; margin: 20px 4px 10px; }
+
+    /* Nav */
+    .nav-btn { color: #9CA3AF; transition: color 0.15s; }
+    .nav-btn.active, .nav-btn:active { color: #0060F0; }
+    .dark .nav-btn { color: #6B7280; }
+    .dark .nav-btn.active { color: #60A5FA; }
+
+    /* Inputs */
+    input, select { transition: border-color 0.15s, box-shadow 0.15s; }
+    input:focus, select:focus { outline: none; border-color: #0060F0 !important; box-shadow: 0 0 0 3px rgba(0,96,240,0.12); }
+  </style>
+</head>
+<body class="bg-gray-100">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div class="app-container shadow-2xl" id="main-content">
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen active min-h-screen flex flex-col items-center justify-center p-6 bg-gradient-to-b from-[#0060F0] to-[#0846A8]" role="main" aria-label="Sign in">
+      <div class="text-center text-white mb-8">
+        <div class="mb-5">
+          <div class="w-20 h-20 mx-auto bg-white rounded-2xl flex items-center justify-center shadow-xl" aria-hidden="true">
+            <span class="text-3xl font-bold text-chase-blue">P</span>
+          </div>
+        </div>
+        <h1 class="text-3xl font-bold tracking-tight">Peak Bank</h1>
+        <p class="text-blue-100 mt-1.5 text-sm">Secure digital banking</p>
+        <p class="text-white/80 text-xs mt-3 font-medium">Member FDIC · Deposits insured up to $250,000</p>
+      </div>
+      <div class="w-full max-w-sm bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 shadow-xl">
+        <div class="mb-3">
+          <label for="login-username" class="sr-only">Username</label>
+          <input id="login-username" type="text" placeholder="Username" autocomplete="username" autocapitalize="none" class="w-full px-4 py-3.5 rounded-xl bg-white/10 text-white placeholder-white/70 border border-white/25 focus:outline-none focus:ring-2 focus:ring-white/50">
+        </div>
+        <div class="mb-5">
+          <label for="login-password" class="sr-only">Password</label>
+          <input id="login-password" type="password" placeholder="Password" autocomplete="current-password" class="w-full px-4 py-3.5 rounded-xl bg-white/10 text-white placeholder-white/70 border border-white/25 focus:outline-none focus:ring-2 focus:ring-white/50">
+        </div>
+        <button onclick="login()" class="w-full bg-white text-chase-blue font-semibold py-3.5 rounded-xl shadow-lg active:scale-[0.98] transition">Sign In</button>
+        <button onclick="showScreen('signup')" class="w-full mt-3 text-blue-100 text-sm font-medium">Create an account</button>
+        <button onclick="adminLogin()" class="w-full mt-4 text-white/50 text-xs">Admin</button>
+      </div>
+      <p class="text-white/50 text-xs mt-8">© Peak Bank · Member FDIC</p>
+    </div>
+
+    <!-- NOTE: Full app screens and logic are in the complete index.html from the Drive ZIP. -->
+    <!-- This is a placeholder structure. Please upload the full index.html from peakbank-updated.zip for complete functionality. -->
+
+    <div id="home-screen" class="screen p-4">
+      <div class="balance-card mb-5">
+        <div class="label">Available Balance</div>
+        <div class="amount">$12,450.00</div>
+        <p class="text-sm opacity-80 mt-1">Peak Bank · Member FDIC</p>
+      </div>
+      <p class="text-center text-gray-500 text-sm mt-8">Upload the full <code>index.html</code> from the Drive ZIP for all screens and features.</p>
+    </div>
+
+    <nav id="bottom-nav" class="bottom-nav flex justify-around px-1" aria-label="Main navigation">
+      <button onclick="showScreen('home')" class="nav-btn flex flex-col items-center py-2.5 px-2 active" data-screen="home" aria-label="Accounts" aria-current="page">
+        <i class="fa-solid fa-wallet text-lg" aria-hidden="true"></i>
+        <span class="text-[10px] mt-1 font-semibold">Accounts</span>
+      </button>
+      <button class="nav-btn flex flex-col items-center py-2.5 px-2" aria-label="Pay and Transfer">
+        <i class="fa-solid fa-arrow-right-arrow-left text-lg" aria-hidden="true"></i>
+        <span class="text-[10px] mt-1 font-semibold">Pay & Transfer</span>
+      </button>
+      <button class="nav-btn flex flex-col items-center py-2.5 px-2" aria-label="Mobile Deposit">
+        <i class="fa-solid fa-camera text-lg" aria-hidden="true"></i>
+        <span class="text-[10px] mt-1 font-semibold">Deposit</span>
+      </button>
+      <button class="nav-btn flex flex-col items-center py-2.5 px-2" aria-label="More options">
+        <i class="fa-solid fa-ellipsis text-lg" aria-hidden="true"></i>
+        <span class="text-[10px] mt-1 font-semibold">More</span>
+      </button>
+    </nav>
+  </div>
+  <script>
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const el = document.getElementById(id + '-screen') || document.getElementById(id);
+      if (el) el.classList.add('active');
+    }
+    function login() { showScreen('home'); document.getElementById('bottom-nav').classList.remove('hidden'); }
+    function adminLogin() { login(); }
+  </script>
+</body>
+</html>
